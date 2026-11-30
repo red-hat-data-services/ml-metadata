@@ -17,6 +17,7 @@ RUN dnf install -y \
     git \
     findutils \
     python3 \
+    curl \
     && ARCH=$(uname -m) \
     && case "$ARCH" in \
          x86_64) \
@@ -31,7 +32,8 @@ RUN dnf install -y \
          *) echo "unsupported architecture: $ARCH" >&2; exit 1 ;; \
        esac \
     && curl -fLo "/usr/bin/${BAZEL_BIN}" "${BAZEL_URL}" \
-    && chmod +x "/usr/bin/${BAZEL_BIN}"
+    && chmod +x "/usr/bin/${BAZEL_BIN}" \
+    && ln -sf "/usr/bin/${BAZEL_BIN}" /usr/bin/bazel
 
 COPY . /mlmd-src
 WORKDIR /mlmd-src

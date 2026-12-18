@@ -1,10 +1,9 @@
-FROM registry.access.redhat.com/ubi9/ubi:9.8@sha256:87f66688da4e206d5a1877088626c542288a5ccd97898cf363b588d57817e6be as builder
+# UBI 10 — RHEL 10 has PQC crypto by default (no ubi-minimal-pqc / crypto-policies step).
+FROM registry.access.redhat.com/ubi10/ubi@sha256:87ceab8634a53a36c75a8ba7282f09f11c46ab3e8906db6c6d2b3cd2a7dc4f4e as builder
 
 USER root
 
-RUN curl -o /etc/yum.repos.d/copr-galileo-bazel.repo \
-    https://copr.fedorainfracloud.org/coprs/galileo/bazel/repo/epel-9/galileo-bazel-epel-9.repo && \
-    dnf install -y \
+RUN dnf install -y \
     which \
     patch \
     gcc \
@@ -18,7 +17,7 @@ RUN curl -o /etc/yum.repos.d/copr-galileo-bazel.repo \
     git \
     findutils \
     python3 \
-    bazel5 \
+    curl \
     && ARCH=$(uname -m) \
     && case "$ARCH" in \
          x86_64) \
@@ -33,7 +32,8 @@ RUN curl -o /etc/yum.repos.d/copr-galileo-bazel.repo \
          *) echo "unsupported architecture: $ARCH" >&2; exit 1 ;; \
        esac \
     && curl -fLo "/usr/bin/${BAZEL_BIN}" "${BAZEL_URL}" \
-    && chmod +x "/usr/bin/${BAZEL_BIN}"
+    && chmod +x "/usr/bin/${BAZEL_BIN}" \
+    && ln -sf "/usr/bin/${BAZEL_BIN}" /usr/bin/bazel
 
 COPY . /mlmd-src
 WORKDIR /mlmd-src
@@ -60,7 +60,7 @@ RUN ARCH=$(uname -m) && \
 RUN mkdir -p /mlmd-src/third_party
 RUN cp -RL /mlmd-src/bazel-mlmd-src/external/libmysqlclient /mlmd-src/third_party/mariadb-connector-c
 
-FROM registry.redhat.io/ubi9/ubi-minimal-pqc:9.8@sha256:d638f3b49b79575329aacdae2739f954effe2467c12147711e73445c4fc97819
+FROM registry.access.redhat.com/ubi10/ubi-minimal@sha256:f0c7b9ae9914fcf183e7c36fc46864903c2d2caf3af327421913ae54b3d29e94
 
 COPY --from=builder /mlmd-src/bazel-bin/ml_metadata/metadata_store/metadata_store_server /bin/metadata_store_server
 COPY --from=builder /mlmd-src/third_party /mlmd-src/third_party

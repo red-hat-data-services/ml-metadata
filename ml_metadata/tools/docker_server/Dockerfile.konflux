@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/ubi:9.9@sha256:35c93b76060e80aa3c44d2581b35e8d8bc1273e49af5fcb26de3ddf0c8d2c61c as builder
+FROM registry.access.redhat.com/ubi9/ubi:9.9@sha256:a4b526ded4838f37fb5a3dc14ff242e61444b765ca261caf7ce8a40061f476d5 as builder
 
 USER root
 
@@ -60,7 +60,7 @@ RUN ARCH=$(uname -m) && \
 RUN mkdir -p /mlmd-src/third_party
 RUN cp -RL /mlmd-src/bazel-mlmd-src/external/libmysqlclient /mlmd-src/third_party/mariadb-connector-c
 
-FROM registry.redhat.io/ubi9/ubi-minimal-pqc:9.9@sha256:cb64f36e60a5774d1d17f4553ee4661351b6eea5560844927b54b6d604dc32a5
+FROM registry.redhat.io/ubi9/ubi-minimal-pqc:9.9@sha256:2194774637ee0b10c63bfaa9810e3b069edf9db6cf9030229e2ba999fec23c4c
 
 COPY --from=builder /mlmd-src/bazel-bin/ml_metadata/metadata_store/metadata_store_server /bin/metadata_store_server
 COPY --from=builder /mlmd-src/third_party /mlmd-src/third_party
